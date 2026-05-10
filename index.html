@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ECC P-512 Encryption App</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">🔐 ECC P-512 Webapp</div>
+            <div class="nav-info">
+                <span class="badge">Brainpool P-512 • RFC 5639</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="alert-container"></div>
+
+    <!-- Main Container -->
+    <div class="container main-container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🔒 Ứng dụng Mã hóa & Ký Điện tử - ECC P-512</h1>
+            <p>Sinh khoá, mã hóa, giải mã và ký tin nhắn với đường cong Elliptic Brainpool P-512</p>
+        </header>
+
+        <!-- Tab Navigation -->
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="tab-1">🔑 Sinh khoá</button>
+            <button class="tab-btn" data-tab="tab-2">🔒 Mã hóa</button>
+            <button class="tab-btn" data-tab="tab-3">🔓 Giải mã</button>
+            <button class="tab-btn" data-tab="tab-4">✍️ Ký</button>
+            <button class="tab-btn" data-tab="tab-5">✔️ Xác minh</button>
+        </div>
+
+        <!-- TAB 1: Key Generation -->
+        <div id="tab-1" class="tab-content active">
+            <div class="tab-header">
+                <h2>🔑 Sinh Cặp Khoá</h2>
+                <p>Tạo cặp private key và public key mới cho mã hóa và ký điện tử</p>
+            </div>
+
+            <div class="form-group">
+                <button id="generateKeyBtn" class="btn btn-primary btn-lg">
+                    <span class="loader"></span>
+                    Sinh khoá mới
+                </button>
+            </div>
+
+            <!-- Private Key Output -->
+            <div id="privateKeySection" class="form-group" style="display: none;">
+                <label for="privateKeyOutput">🔐 Private Key (Giữ bí mật!)</label>
+                <textarea id="privateKeyOutput" readonly rows="6" placeholder="Private key sẽ hiển thị ở đây..."></textarea>
+                <div class="button-group">
+                    <button onclick="copyToClipboard('privateKeyOutput')" class="btn btn-secondary">📋 Sao chép</button>
+                    <button onclick="downloadPrivateKey()" class="btn btn-secondary">⬇️ Tải xuống</button>
+                </div>
+            </div>
+
+            <!-- Public Key Output -->
+            <div id="publicKeySection" class="form-group" style="display: none;">
+                <label for="publicKeyOutput">🔑 Public Key (Công khai)</label>
+                <textarea id="publicKeyOutput" readonly rows="6" placeholder="Public key sẽ hiển thị ở đây..."></textarea>
+                <div class="button-group">
+                    <button onclick="copyToClipboard('publicKeyOutput')" class="btn btn-secondary">📋 Sao chép</button>
+                    <button onclick="downloadPublicKey()" class="btn btn-secondary">⬇️ Tải xuống</button>
+                </div>
+            </div>
+
+            <!-- Fingerprint Output -->
+            <div id="fingerprintSection" class="form-group" style="display: none;">
+                <label for="fingerprintOutput">👤 Fingerprint (SHA-256)</label>
+                <textarea id="fingerprintOutput" readonly rows="3" placeholder="Fingerprint của public key..."></textarea>
+                <div class="button-group">
+                    <button onclick="copyToClipboard('fingerprintOutput')" class="btn btn-secondary">📋 Sao chép</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: Encryption -->
+        <div id="tab-2" class="tab-content">
+            <div class="tab-header">
+                <h2>🔒 Mã hóa Tin nhắn</h2>
+                <p>Mã hóa tin nhắn bằng public key của người nhận (ECIES)</p>
+            </div>
+
+            <div class="form-group">
+                <label for="encryptPublicKey">🔑 Public Key của người nhận</label>
+                <textarea id="encryptPublicKey" rows="4" placeholder="Dán public key ở đây..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="encryptPlaintext">💬 Tin nhắn gốc</label>
+                <textarea id="encryptPlaintext" rows="4" placeholder="Nhập tin nhắn cần mã hóa..."></textarea>
+            </div>
+
+            <button id="encryptBtn" class="btn btn-primary btn-lg">
+                <span class="loader"></span>
+                Mã hóa
+            </button>
+
+            <!-- Encryption Output -->
+            <div id="encryptOutputSection" class="form-group" style="display: none;">
+                <label for="encryptOutput">📦 Bản mã hóa (Base64)</label>
+                <textarea id="encryptOutput" readonly rows="6" placeholder="Bản mã hóa sẽ hiển thị ở đây..."></textarea>
+                <div class="button-group">
+                    <button onclick="copyToClipboard('encryptOutput')" class="btn btn-secondary">📋 Sao chép</button>
+                    <button onclick="downloadFile('encryptOutput', 'encrypted_message.txt')" class="btn btn-secondary">⬇️ Tải xuống</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Decryption -->
+        <div id="tab-3" class="tab-content">
+            <div class="tab-header">
+                <h2>🔓 Giải mã Tin nhắn</h2>
+                <p>Giải mã tin nhắn bằng private key của bạn</p>
+            </div>
+
+            <div class="form-group">
+                <label for="decryptPrivateKey">🔐 Private Key của bạn</label>
+                <textarea id="decryptPrivateKey" rows="4" placeholder="Dán private key ở đây..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="decryptCiphertext">📦 Bản mã hóa (Base64)</label>
+                <textarea id="decryptCiphertext" rows="4" placeholder="Dán bản mã hóa ở đây..."></textarea>
+            </div>
+
+            <button id="decryptBtn" class="btn btn-primary btn-lg">
+                <span class="loader"></span>
+                Giải mã
+            </button>
+
+            <!-- Decryption Output -->
+            <div id="decryptOutputSection" class="form-group" style="display: none;">
+                <label for="decryptOutput">💬 Tin nhắn gốc</label>
+                <textarea id="decryptOutput" readonly rows="6" placeholder="Tin nhắn gốc sẽ hiển thị ở đây..."></textarea>
+                <div class="button-group">
+                    <button onclick="copyToClipboard('decryptOutput')" class="btn btn-secondary">📋 Sao chép</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Signing -->
+        <div id="tab-4" class="tab-content">
+            <div class="tab-header">
+                <h2>✍️ Ký Tin nhắn</h2>
+                <p>Ký tin nhắn bằng private key (ECDSA-SHA512)</p>
+            </div>
+
+            <div class="form-group">
+                <label for="signPrivateKey">🔐 Private Key của bạn</label>
+                <textarea id="signPrivateKey" rows="4" placeholder="Dán private key ở đây..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="signMessage">💬 Tin nhắn cần ký</label>
+                <textarea id="signMessage" rows="4" placeholder="Nhập tin nhắn cần ký..."></textarea>
+            </div>
+
+            <button id="signBtn" class="btn btn-primary btn-lg">
+                <span class="loader"></span>
+                Ký
+            </button>
+
+            <!-- Signature Output -->
+            <div id="signOutputSection" class="form-group" style="display: none;">
+                <label for="signOutput">📝 Chữ ký (Base64)</label>
+                <textarea id="signOutput" readonly rows="6" placeholder="Chữ ký sẽ hiển thị ở đây..."></textarea>
+                <div class="button-group">
+                    <button onclick="copyToClipboard('signOutput')" class="btn btn-secondary">📋 Sao chép</button>
+                    <button onclick="downloadFile('signOutput', 'signature.txt')" class="btn btn-secondary">⬇️ Tải xuống</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Verification -->
+        <div id="tab-5" class="tab-content">
+            <div class="tab-header">
+                <h2>✔️ Xác minh Chữ ký</h2>
+                <p>Xác minh chữ ký bằng public key của người ký</p>
+            </div>
+
+            <div class="form-group">
+                <label for="verifyPublicKey">🔑 Public Key của người ký</label>
+                <textarea id="verifyPublicKey" rows="4" placeholder="Dán public key ở đây..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="verifyMessage">💬 Tin nhắn gốc</label>
+                <textarea id="verifyMessage" rows="4" placeholder="Nhập tin nhắn gốc..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="verifySignature">📝 Chữ ký (Base64)</label>
+                <textarea id="verifySignature" rows="4" placeholder="Dán chữ ký ở đây..."></textarea>
+            </div>
+
+            <button id="verifyBtn" class="btn btn-primary btn-lg">
+                <span class="loader"></span>
+                Xác minh
+            </button>
+
+            <!-- Verification Result -->
+            <div id="verifyOutputSection" class="form-group" style="display: none;">
+                <div id="verifyResult" class="alert"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>© 2026 ECC P-512 Web Application | Brainpool P-512 (RFC 5639)</p>
+        <p>🔒 All encryption/decryption happens client-side • No data sent to servers</p>
+    </footer>
+
+    <script src="app.js" type="module"></script>
+</body>
+</html>
