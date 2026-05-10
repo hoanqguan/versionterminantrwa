@@ -1,0 +1,35 @@
+{
+  "name": "ecc-p512-webapp",
+  "version": "1.0.0",
+  "description": "Web application for encryption, decryption and signing using ECC P-512 Brainpool",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "start:node": "http-server",
+    "dev": "http-server -p 3000"
+  },
+  "keywords": [
+    "encryption",
+    "decryption",
+    "signing",
+    "ECC",
+    "elliptic-curve",
+    "P-512",
+    "Brainpool",
+    "ECDSA",
+    "ECIES",
+    "cryptography"
+  ],
+  "author": "Hoan Quan <hoanqguan@gmail.com>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hoanqguan/versionterminantrwa.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hoanqguan/versionterminantrwa/issues"
+  },
+  "homepage": "https://github.com/hoanqguan/versionterminantrwa",
+  "devDependencies": {}
+}
